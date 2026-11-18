@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# update-all: atualiza sistema, dotfiles, runtimes, AUR e canivete; fecha com healthcheck.
+step() { printf '\n\e[1;33m==> %s\e[0m\n' "$*"; }
+export PATH="$HOME/.local/share/mise/shims:$PATH"
+
+step "Sistema (Omarchy)"
+omarchy-update || { echo "omarchy-update falhou; abortando."; exit 1; }
+
+step "Dotfiles (chezmoi update)"
+chezmoi update
+
+step "Runtimes e CLIs (mise upgrade)"
+mise upgrade
+
+step "AUR (yay -Sua)"
+yay -Sua
+
+step "Canivete ds"
+zsh -c 'source ~/.config/zsh/canivete.zsh; canivete update'
+
+step "Healthcheck"
+healthcheck

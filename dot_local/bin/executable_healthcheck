@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# healthcheck: confere o estado do ambiente. Sai com 1 se algo falhar.
+ok=0; fail=0; warn=0
+chk() { local d="$1"; shift
+  if "$@" >/dev/null 2>&1; then printf '  \e[32mOK\e[0m     %s\n' "$d"; ok=$((ok+1))
+  else printf '  \e[31mFALHA\e[0m  %s\n' "$d"; fail=$((fail+1)); fi; }
+wrn() { local d="$1"; shift
+  if "$@" >/dev/null 2>&1; then printf '  \e[32mOK\e[0m     %s\n' "$d"; ok=$((ok+1))
+  else printf '  \e[33mAVISO\e[0m  %s\n' "$d"; warn=$((warn+1)); fi; }
+
+export PATH="$HOME/.local/share/mise/shims:$PATH"
+SRC=$(chezmoi source-path 2>/dev/null)
+
+echo "Serviços e rede"
+chk "docker responde" docker info
+chk "tailscale conectado" tailscale status
+chk "SSH no GitHub" bash -c 'ssh -T -o BatchMode=yes -o ConnectTimeout=5 git@github.com 2>&1 | grep -q "successfully authenticated"'
+chk "gh autenticado" gh auth status
+
+echo "Toolchain"
+chk "mise: nenhuma ferramenta faltando" test -z "$(mise ls --missing 2>/dev/null)"
+for t in claude codex copilot opencode agy; do chk "CLI $t no PATH" command -v "$t"; done
+chk "canivete-ds importa pandas e polars" "$HOME/labs/.venv-ds/bin/python" -c "import pandas, polars"
+
+echo "Dotfiles"
+chk "chezmoi sem divergência (arquivos)" chezmoi verify --exclude=scripts
+wrn "repo sem alterações pendentes" test -z "$(git -C "$SRC" status --porcelain)"
+wrn "repo sem commits sem push" test -z "$(git -C "$SRC" log '@{u}..' --oneline 2>/dev/null)"
+
+echo "Sistema"
+wrn "nenhuma unit do systemd com falha" test "$(systemctl --failed --no-legend | wc -l)" -eq 0
+wrn "disco / abaixo de 85%" test "$(df --output=pcent / | tail -1 | tr -dc 0-9)" -lt 85
+
+echo; echo "Resumo: $ok ok, $warn avisos, $fail falhas"
+[ "$fail" -eq 0 ]
