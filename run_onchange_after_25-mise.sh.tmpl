@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# mise config hash: {{ include "dot_config/mise/config.toml" | sha256sum }}
+set -euo pipefail
+command -v mise >/dev/null || { echo "mise ausente"; exit 0; }
+mise install
