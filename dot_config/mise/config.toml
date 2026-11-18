@@ -1,0 +1,10 @@
+[tools]
+agy = "latest"
+claude-code = "latest"
+copilot-cli = "latest"
+gh = "2.104.0"
+node = "lts"
+opencode = "latest"
+pnpm = "latest"
+python = "3.13"
+uv = "latest"

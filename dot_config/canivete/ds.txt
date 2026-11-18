@@ -1,0 +1,46 @@
+# Canivete de data science — um pacote só entra se for usado em 2+ notebooks avulsos
+# dados
+pandas
+polars
+pyarrow
+numpy
+scipy
+duckdb
+sqlalchemy
+psycopg[binary]
+openpyxl
+xlsxwriter
+python-calamine
+# estatística e ML
+statsmodels
+scikit-learn
+xgboost
+# visualização
+matplotlib
+seaborn
+plotly
+streamlit
+# notebooks
+jupyterlab
+ipykernel
+ipython
+ipywidgets
+jupytext
+marimo
+ipdb
+# utilitários
+requests
+httpx
+python-dotenv
+pydantic
+rapidfuzz
+tabulate
+rich
+loguru
+tqdm
+joblib
+# qualidade
+ruff
+mypy
+pytest
+pytest-cov
