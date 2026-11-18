@@ -1,8 +1,9 @@
 [tools]
 agy = "latest"
 claude-code = "latest"
+codex = "latest"
 copilot-cli = "latest"
-gh = "2.104.0"
+gh = "latest"
 node = "lts"
 opencode = "latest"
 pnpm = "latest"
